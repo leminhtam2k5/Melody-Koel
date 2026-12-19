@@ -1,0 +1,117 @@
+<link rel="icon" href="${pageContext.request.contextPath}/assets/images/melody.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css?v=settings1">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/studio.css?v=genre2">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/preferences.css?v=24">
+<script>
+(function(){
+  var html=document.documentElement;
+  if(!html.matches('[data-client-ui],[data-staff-ui]'))return;
+  try{
+    var mode=localStorage.getItem('melody-theme')||'dark';
+    html.dataset.theme=(mode==='light'||(mode==='system'&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';
+    html.dataset.compact=String(localStorage.getItem('melody-compact')==='true');
+    html.dataset.reduceMotion=String(localStorage.getItem('melody-reduce-motion')==='true');
+  }catch(e){html.dataset.theme='dark';}
+})();
+</script>
+<script src="${pageContext.request.contextPath}/assets/js/interface.js?v=charts3" defer data-context="${pageContext.request.contextPath}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var sidebar=document.querySelector('[data-workflow-role]');
+  var url=document.body.getAttribute('data-stats-url')||(sidebar&&sidebar.dataset.workflowUrl);
+  if(!url)return;
+  var role=sidebar&&sidebar.dataset.workflowRole;
+  var key=sidebar&&sidebar.dataset.workflowOwner?'melody-workflow-v1:'+role+':'+sidebar.dataset.workflowOwner:null;
+  var inbox=sidebar&&sidebar.querySelector('[data-workflow-inbox]');
+  var badge=sidebar&&sidebar.querySelector('[data-workflow-badge]');
+  var memory=null,toast=null,busy=false;
+  function loadState(){
+    try{var raw=key&&localStorage.getItem(key);if(raw){var parsed=JSON.parse(raw);if(parsed&&parsed.tracks&&Array.isArray(parsed.unread))return parsed;}}catch(e){}
+    return memory;
+  }
+  function saveState(state){
+    memory=state;
+    try{if(key)localStorage.setItem(key,JSON.stringify(state));}catch(e){}
+  }
+  function markRead(){
+    var state=loadState();
+    if(state){state.unread=[];saveState(state);}
+    render(state);
+  }
+  function render(state){
+    var unread=state&&Array.isArray(state.unread)?state.unread:[];
+    if(badge){
+      badge.hidden=unread.length===0;
+      badge.setAttribute('aria-label',unread.length+' unread updates');
+      badge.title=unread.length+' unread updates';
+    }
+    if(!inbox||!unread.length||document.hidden){
+      if(toast){toast.remove();toast=null;}return;
+    }
+    if(!toast){
+      toast=document.createElement('aside');toast.className='workflow-toast';toast.setAttribute('role','status');
+      var link=document.createElement('a');link.className='workflow-toast-link';link.href=inbox.href;
+      var copy=document.createElement('span');copy.className='workflow-toast-copy';
+      var title=document.createElement('strong');title.dataset.toastTitle='';
+      var message=document.createElement('small');message.dataset.toastMessage='';
+      copy.append(title,message);link.append(copy);
+      var action=document.createElement('span');action.className='workflow-toast-action';action.textContent='View →';link.append(action);
+      link.addEventListener('click',function(event){event.preventDefault();var destination=inbox.href;markRead();window.location.assign(destination);});
+      var dismiss=document.createElement('button');dismiss.type='button';dismiss.className='workflow-toast-close';dismiss.setAttribute('aria-label','Mark notifications as read');dismiss.textContent='×';dismiss.addEventListener('click',markRead);
+      toast.append(link,dismiss);document.body.append(toast);
+    }
+    var newest=unread[unread.length-1];
+    toast.querySelector('[data-toast-title]').textContent=unread.length>1?unread.length+' unread updates':newest.heading;
+    toast.querySelector('[data-toast-message]').textContent=newest.message;
+  }
+  function processWorkflow(stats){
+    if(!key||!Array.isArray(stats.workflow))return;
+    var previous=loadState(),next={tracks:{},unread:previous?previous.unread.slice(-15):[]};
+    stats.workflow.forEach(function(t){
+      var id=String(t.id);next.tracks[id]={state:t.state,title:t.title};
+      if(!previous)return;
+      var old=previous.tracks[id];
+      if(old&&old.state===t.state&&old.title===t.title)return;
+      var heading='',message=t.title;
+      if(role==='admin'&&t.state==='pending')heading='New submission awaiting review';
+      if(role==='artist'&&old&&old.state!==t.state){
+        if(t.state==='published')heading=old.state==='hidden'?'Track restored':'Track approved';
+        if(t.state==='rejected')heading='Track rejected';
+        if(t.state==='hidden')heading='Track hidden by Admin';
+      }
+      if(heading)next.unread.push({heading:heading,message:message});
+    });
+    if(!previous&&role==='admin'&&stats.pending>0)next.unread.push({heading:'Submissions awaiting review',message:stats.pending+' track'+(stats.pending===1?'':'s')+' waiting for your decision'});
+    next.unread=next.unread.slice(-15);
+    // Reading notifications does not modify actual pending or track status.
+    if(!previous||JSON.stringify(previous)!==JSON.stringify(next))saveState(next);else memory=previous;
+    render(next);
+  }
+  async function refreshStats(){
+    if(busy||document.hidden)return;
+    busy=true;
+    try{
+      var response=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});
+      if(!response.ok||!(response.headers.get('Content-Type')||'').includes('application/json'))return;
+      var stats=await response.json();
+      document.querySelectorAll('[data-stat]').forEach(function(node){
+        var name=node.getAttribute('data-stat');
+        if(typeof stats[name]==='number'){
+          node.textContent=stats[name];
+          if(node.hasAttribute('data-hide-zero'))node.hidden=stats[name]===0;
+        }
+      });
+      var empty=document.querySelector('[data-pending-empty]');
+      if(empty)empty.hidden=stats.pending!==0;
+      processWorkflow(stats);
+    }catch(e){}finally{busy=false;}
+  }
+  if(inbox)inbox.addEventListener('click',markRead);
+  window.addEventListener('storage',function(event){if(key&&event.key===key)render(loadState());});
+  window.addEventListener('focus',refreshStats);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){render(loadState());refreshStats();}});
+  render(loadState());refreshStats();
+  setInterval(refreshStats,10000);
+});
+</script>

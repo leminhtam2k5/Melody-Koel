@@ -1,0 +1,33 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<aside id="admin-sidebar" class="sidebar" data-workflow-role="admin" data-workflow-owner="${sessionScope.authADMIN.id}" data-workflow-url="${pageContext.request.contextPath}/admin/catalog-management?format=stats" aria-label="Administrator navigation">
+  <div class="admin-sidebar-heading">
+    <a class="brand" href="${pageContext.request.contextPath}/admin/catalog-management"><span class="brand-icon" aria-hidden="true"></span><span class="brand-name">melody<span class="brand-dot">.</span></span></a>
+    <button type="button" class="sidebar-collapse" data-sidebar-collapse aria-label="Collapse navigation" aria-controls="admin-navigation" aria-expanded="true">‹</button>
+  </div>
+  <input class="mobile-nav-toggle" id="mobile-nav-toggle" type="checkbox" aria-label="Toggle navigation">
+  <label class="mobile-nav-label" for="mobile-nav-toggle">☰ Menu</label>
+  <div class="sidebar-caption">ADMIN PORTAL</div>
+  <nav id="admin-navigation" class="side-nav">
+    <a class="side-link" href="${pageContext.request.contextPath}/admin/dashboard" aria-current="${section eq 'dashboard' ? 'page' : 'false'}" title="Dashboard"><span aria-hidden="true">▦</span><span class="nav-label">Dashboard</span></a>
+    <a class="side-link" href="${pageContext.request.contextPath}/admin/catalog-management" aria-current="${empty section and empty staffPage ? 'page' : 'false'}" title="Catalog management"><span aria-hidden="true">▤</span><span class="nav-label">Catalog management</span></a>
+    <a class="side-link" href="${pageContext.request.contextPath}/admin/reviews" aria-current="${section eq 'reviews' ? 'page' : 'false'}" title="Reviews" data-workflow-inbox><span aria-hidden="true">✓</span><span class="nav-label">Reviews</span><span class="workflow-dot" data-workflow-badge hidden aria-label="Unread review updates"></span></a>
+    <a class="side-link" href="${pageContext.request.contextPath}/admin/albums" aria-current="${section eq 'albums' ? 'page' : 'false'}" title="Albums"><span aria-hidden="true">◎</span><span class="nav-label">Albums</span></a>
+    <a class="side-link" href="${pageContext.request.contextPath}/admin/genres" aria-current="${section eq 'genres' ? 'page' : 'false'}" title="Genres"><span aria-hidden="true">◉</span><span class="nav-label">Genres</span></a>
+    <a class="side-link" href="${pageContext.request.contextPath}/admin/accounts" aria-current="${section eq 'accounts' ? 'page' : 'false'}" title="Accounts"><span aria-hidden="true">♙</span><span class="nav-label">Accounts</span></a>
+  </nav>
+  <div class="sidebar-bottom">
+    <details class="client-profile-menu staff-profile-menu" data-client-profile>
+      <summary class="profile-mini" aria-label="Account menu">
+        <span class="avatar"><c:out value="${sessionScope.authADMIN.username.substring(0,1)}"/></span>
+        <span class="profile-copy"><b><c:out value="${sessionScope.authADMIN.username}"/></b><small>ADMIN</small></span>
+        <svg class="profile-chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="client-profile-dropdown">
+        <a href="${pageContext.request.contextPath}/admin/profile" aria-current="${staffPage eq 'profile' ? 'page' : 'false'}"><span aria-hidden="true">◎</span> My Profile</a>
+        <a href="${pageContext.request.contextPath}/admin/settings" aria-current="${staffPage eq 'settings' ? 'page' : 'false'}"><span aria-hidden="true">⚙</span> Settings</a>
+        <hr><a href="${pageContext.request.contextPath}/admin/logout"><span aria-hidden="true">↪</span> Log out</a>
+      </div>
+    </details>
+  </div>
+</aside>

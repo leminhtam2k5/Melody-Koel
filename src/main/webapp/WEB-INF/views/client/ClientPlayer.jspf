@@ -1,0 +1,46 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="player-bar">
+  <div class="player-track">
+    <a id="player-track-link" class="player-track-link" aria-disabled="true">
+      <img id="player-cover" src="${pageContext.request.contextPath}/assets/images/default-cover.svg" alt="Now playing cover">
+      <div class="player-track-copy"><strong id="player-title">Choose a track</strong><span id="player-artist">Your next favorite is waiting</span></div>
+    </a>
+    <div class="player-track-actions">
+      <button type="button" id="player-like" class="player-action favorite-track" aria-label="Like current track" aria-pressed="false" title="Like current track" disabled><svg class="player-action-icon heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 8.5c0 4.2-5.4 8-8.8 11.1C8.6 16.5 3.2 12.7 3.2 8.5a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg></button>
+      <button type="button" id="player-follow" class="player-action" aria-label="Follow current artist" aria-pressed="false" title="Follow artist" disabled><svg class="player-action-icon follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 20H4v-2a5 5 0 0 1 5-5h1a5 5 0 0 1 4 2M9.5 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path class="follow-plus" d="M18 12v8M14 16h8"/><path class="follow-check" d="m15 16 2.5 2.5L22 14"/></svg></button>
+      <button type="button" id="player-save" class="player-action" aria-label="Add current track to playlist" aria-haspopup="dialog" aria-controls="player-playlists" aria-expanded="false" title="Add to playlist" disabled><svg class="player-action-icon playlist-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6h13M3.5 11h13M3.5 16h7M18 13v8M14 17h8"/></svg></button>
+    </div>
+  </div>
+  <div class="player-main">
+    <div class="player-controls">
+      <button id="shuffle" class="control-btn" title="Shuffle off" aria-label="Shuffle off" aria-pressed="false">⤨</button>
+      <button id="previous" class="control-btn" title="Previous" aria-label="Previous track">|◀</button>
+      <button id="play-toggle" class="play-main" title="Play" aria-label="Play">▶</button>
+      <button id="next" class="control-btn" title="Next" aria-label="Next track">▶|</button>
+      <button id="repeat" class="control-btn" data-repeat-mode="off" title="Repeat off" aria-label="Repeat off">↻</button>
+      <button id="queue-toggle" class="control-btn queue-toggle" title="Playback queue" aria-label="Playback queue" aria-haspopup="dialog" aria-controls="player-queue" aria-expanded="false"><span aria-hidden="true">☷</span></button>
+    </div>
+    <div class="timeline"><span id="current-time">0:00</span><input id="seek" aria-label="Playback progress" type="range" min="0" max="100" value="0"><span id="total-time">0:00</span></div>
+  </div>
+  <div class="player-volume"><span>◖</span><input id="volume" aria-label="Volume" type="range" min="0" max="1" step="0.01" value="0.75"></div>
+</div>
+<section id="player-playlists" class="player-popup popup-playlists" role="dialog" aria-label="Add to playlist" hidden>
+  <header class="player-popup-head"><div><h2>Add to playlist</h2><p id="player-playlist-track"></p></div><button type="button" class="popup-close" data-player-close aria-label="Close playlists">×</button></header>
+  <div class="new-playlist-section">
+    <button id="player-new-playlist" class="new-playlist-trigger" type="button" aria-expanded="false" aria-controls="player-new-playlist-form"><span class="new-playlist-plus" aria-hidden="true">＋</span><span>New playlist</span></button>
+    <form id="player-new-playlist-form" class="player-new-playlist-form" action="${pageContext.request.contextPath}/library/create?format=json" method="post" hidden>
+      <label for="player-new-playlist-name">Playlist name</label>
+      <input id="player-new-playlist-name" name="name" placeholder="Give your playlist a name" maxlength="80" required autocomplete="off">
+      <div class="new-playlist-actions"><button id="player-new-playlist-cancel" class="btn" type="button">Cancel</button><button class="btn btn-primary" type="submit">Create &amp; add</button></div>
+      <p id="player-new-playlist-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <div id="player-playlist-options" class="player-playlist-options" aria-live="polite"></div>
+</section>
+<section id="player-queue" class="player-popup popup-queue" role="dialog" aria-label="Playback queue" hidden>
+  <header class="player-popup-head"><div><h2>Playback queue</h2><p id="queue-source">Choose a track to begin.</p></div><button type="button" class="popup-close" data-player-close aria-label="Close queue">×</button></header>
+  <div id="queue-list" class="queue-list" aria-label="Queue tracks"></div>
+</section>
+<span id="player-status" class="sr-only" role="status"></span>
+<audio id="audio" data-context="${pageContext.request.contextPath}" preload="metadata"></audio>
+<script src="${pageContext.request.contextPath}/assets/js/player.js?v=pagination1" defer></script>

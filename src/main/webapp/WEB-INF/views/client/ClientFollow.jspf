@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:choose>
+  <c:when test="${not empty sessionScope.authUSER}">
+    <form class="follow-form" method="post" action="${pageContext.request.contextPath}/library/${publisher.following ? 'unfollow' : 'follow'}">
+      <input type="hidden" name="artistId" value="${publisher.id}">
+      <input type="hidden" name="csrf" value="<c:out value='${followCsrf}'/>">
+      <input type="hidden" name="artistProfileId" value="${artistProfileId}">
+      <input type="hidden" name="trackId" value="${trackReturnId}">
+      <input type="hidden" name="artistView" value="<c:out value='${artistView}'/>">
+      <button class="follow-button ${publisher.following ? 'is-following' : ''}" type="submit" aria-label="${publisher.following ? 'Unfollow' : 'Follow'} <c:out value='${publisher.username}'/>" aria-pressed="${publisher.following}">${publisher.following ? 'Following ✓' : '+ Follow'}</button>
+    </form>
+  </c:when>
+  <c:otherwise><a class="follow-button" href="${pageContext.request.contextPath}/user/login" title="Log in to follow artist accounts">+ Follow</a></c:otherwise>
+</c:choose>

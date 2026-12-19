@@ -1,0 +1,12 @@
+target/
+.idea/
+*.iml
+.DS_Store
+*.log
+/QA-evidence-20261213/
+/legacy-deploy-pre-refactor/
+/qa/catalog-stage/
+/qa/*.png
+/credential-check.txt
+/demo-accounts-check.txt
+/local-audio-check.txt

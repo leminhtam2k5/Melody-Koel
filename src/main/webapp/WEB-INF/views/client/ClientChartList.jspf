@@ -1,0 +1,19 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+  <c:choose>
+    <c:when test="${not empty topCharts}">
+      <ol class="chart-grid" data-queue-group="Home · Top Charts">
+        <c:forEach var="song" items="${topCharts}" varStatus="rank">
+          <li class="track-card chart-entry" tabindex="0" aria-label="Rank ${rank.count}: <c:out value='${song.title}'/>" data-chart-rank="${rank.count}" data-chart-plays="${song.playCount}" data-chart-likes="${song.likeCount}" data-song-id="${song.id}" data-title="<c:out value='${song.title}'/>" data-artist="<c:out value='${song.artist}'/>" data-audio="<c:out value='${song.audioUrl}'/>" data-cover="<c:out value='${song.coverUrl}'/>">
+            <span class="chart-rank" aria-hidden="true">${rank.count}</span>
+            <img class="chart-cover" data-cover-image src="<c:out value='${empty song.coverUrl ? defaultCover : song.coverUrl}'/>" alt="" loading="lazy">
+            <span class="chart-copy"><a href="${pageContext.request.contextPath}/track?id=${song.id}"><c:out value="${song.title}"/></a><small><c:out value="${song.artist}"/></small></span>
+            <span class="chart-plays"><strong><fmt:formatNumber value="${song.playCount}" groupingUsed="true"/></strong><small>${song.playCount eq 1 ? 'play' : 'plays'}</small></span>
+            <span class="chart-likes"><strong><fmt:formatNumber value="${song.likeCount}" groupingUsed="true"/></strong><small>${song.likeCount eq 1 ? 'like' : 'likes'}</small></span>
+            <button class="play-track chart-play" type="button" aria-label="Play <c:out value='${song.title}'/>">▶</button>
+          </li>
+        </c:forEach>
+      </ol>
+    </c:when>
+    <c:otherwise><p class="chart-empty">No chart entries yet. Listen to a track to get the chart started.</p></c:otherwise>
+  </c:choose>

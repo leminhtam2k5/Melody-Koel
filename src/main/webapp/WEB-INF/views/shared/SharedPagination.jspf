@@ -1,0 +1,19 @@
+<style>
+.melody-pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 4px;padding:12px 0;font-size:.8rem}
+.melody-pager-info{opacity:.7}.melody-pager-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.melody-pager a,.melody-pager [aria-current="page"]{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:0 10px;border:1px solid currentColor;border-radius:9px;text-decoration:none;color:inherit}
+.melody-pager [aria-current="page"]{background:#d7b5ef;color:#271934;border-color:#d7b5ef;font-weight:700}
+.melody-pager a:hover{background:rgba(190,145,227,.18)}.melody-pager [aria-disabled="true"]{opacity:.4;padding:0 8px}
+.catalog-page-filter{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:0 0 14px}.catalog-page-filter label{display:grid;gap:6px;flex:1;min-width:150px;font-size:.8rem}
+.catalog-page-filter input,.catalog-page-filter select{width:100%;min-height:42px}
+</style>
+<c:if test="${pagerPages gt 1}">
+<nav class="melody-pager" aria-label="Pagination">
+  <span class="melody-pager-info">Showing ${pagerFrom}&ndash;${pagerTo} of ${pagerTotal}</span>
+  <div class="melody-pager-links">
+    <c:choose><c:when test="${pagerPage gt 1}"><a href="<c:out value='${pagerPrev}'/>" data-page-link aria-label="Previous page">&lsaquo; Prev</a></c:when><c:otherwise><span aria-disabled="true">&lsaquo; Prev</span></c:otherwise></c:choose>
+    <c:forEach var="pageLink" items="${pagerLinks}"><c:choose><c:when test="${pageLink.number eq pagerPage}"><span aria-current="page">${pageLink.number}</span></c:when><c:otherwise><a href="<c:out value='${pageLink.url}'/>" data-page-link aria-label="Page ${pageLink.number}">${pageLink.number}</a></c:otherwise></c:choose></c:forEach>
+    <c:choose><c:when test="${pagerPage lt pagerPages}"><a href="<c:out value='${pagerNext}'/>" data-page-link aria-label="Next page">Next &rsaquo;</a></c:when><c:otherwise><span aria-disabled="true">Next &rsaquo;</span></c:otherwise></c:choose>
+  </div>
+</nav>
+</c:if>

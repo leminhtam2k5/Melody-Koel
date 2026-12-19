@@ -1,0 +1,5 @@
+<c:if test="${not empty fullQueue}">
+  <div hidden data-full-queue>
+    <c:forEach var="queued" items="${fullQueue}"><span data-song-id="${queued.id}" data-title="<c:out value='${queued.title}'/>" data-artist="<c:out value='${queued.artist}'/>" data-audio="<c:out value='${queued.audioUrl}'/>" data-cover="<c:out value='${queued.coverUrl}'/>"></span></c:forEach>
+  </div>
+</c:if>

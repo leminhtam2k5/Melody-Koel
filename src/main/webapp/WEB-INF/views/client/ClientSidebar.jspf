@@ -1,0 +1,37 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<aside id="client-sidebar" class="sidebar" data-sidebar-role="client" aria-label="Listener navigation">
+  <div class="admin-sidebar-heading"><a class="brand" href="${pageContext.request.contextPath}/home"><span class="brand-icon" aria-hidden="true"></span><span class="brand-name">melody<span class="brand-dot">.</span></span></a><button type="button" class="sidebar-collapse" data-sidebar-collapse="client" aria-label="Collapse navigation" aria-controls="client-sidebar" aria-expanded="true">‹</button></div>
+  <input class="mobile-nav-toggle" id="mobile-nav-toggle" type="checkbox" aria-label="Toggle navigation"><label class="mobile-nav-label" for="mobile-nav-toggle">☰ Menu</label>
+  <div class="sidebar-caption">DISCOVER</div>
+  <nav class="side-nav">
+    <a class="side-link" data-client-nav="home" href="${pageContext.request.contextPath}/home" title="Home"><span aria-hidden="true">⌂</span><span class="nav-label">Home</span></a>
+    <a class="side-link" data-client-nav="search" href="${pageContext.request.contextPath}/search" title="Search"><span aria-hidden="true">⌕</span><span class="nav-label">Search</span></a>
+    <a class="side-link" data-client-nav="browse" href="${pageContext.request.contextPath}/browse" title="Explore"><span aria-hidden="true">◉</span><span class="nav-label">Explore</span></a>
+  </nav>
+  <div class="sidebar-caption collection-caption">YOUR LIBRARY</div>
+  <a class="collection-link" data-client-nav="favorites" href="${pageContext.request.contextPath}/library/favorites" title="Liked Songs"><span aria-hidden="true">♡</span><span class="nav-label">Liked Songs</span></a>
+  <a class="collection-link" data-client-nav="playlists" href="${pageContext.request.contextPath}/library/playlists" title="Playlists"><span aria-hidden="true">＋</span><span class="nav-label">Playlists</span></a>
+  <a class="collection-link" data-client-nav="history" href="${pageContext.request.contextPath}/library/history" title="Recently Played"><span aria-hidden="true">◷</span><span class="nav-label">Recently Played</span></a>
+  <div class="sidebar-bottom">
+    <c:choose>
+      <c:when test="${not empty sessionScope.authUSER}">
+        <details class="client-profile-menu" data-client-profile>
+          <summary class="profile-mini" aria-label="Account menu">
+            <span class="avatar"><c:out value="${sessionScope.authUSER.username.substring(0,1)}"/></span>
+            <span class="profile-copy"><b><c:out value="${sessionScope.authUSER.username}"/></b><small><c:out value="${sessionScope.authUSER.role}"/></small></span>
+            <svg class="profile-chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="client-profile-dropdown">
+            <a href="${pageContext.request.contextPath}/profile"><span aria-hidden="true">◎</span> My Profile</a>
+            <a href="${pageContext.request.contextPath}/settings"><span aria-hidden="true">⚙</span> Settings</a>
+            <a href="${pageContext.request.contextPath}/stats"><span aria-hidden="true">▥</span> Listening Statistics</a>
+            <hr><a href="${pageContext.request.contextPath}/user/logout"><span aria-hidden="true">↪</span> Log out</a>
+          </div>
+        </details>
+      </c:when>
+      <c:otherwise><a class="sidebar-login" href="${pageContext.request.contextPath}/user/login" title="Log in"><span aria-hidden="true">↪</span><span class="nav-label"> Log in to save your music →</span></a></c:otherwise>
+    </c:choose>
+    <div class="sidebar-footnote">YOUR MUSIC. YOUR MOMENT.</div>
+  </div>
+</aside>
